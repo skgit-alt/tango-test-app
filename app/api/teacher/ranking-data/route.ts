@@ -140,8 +140,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // タイを考慮したランキング（max_rank位タイの全員を表示）
-  const maxRank = settings.max_rank ?? 30
+  // 先生画面は全員を表示する（max_rank は生徒画面の表示順位数）
   const sorted = Object.entries(grouped)
     .map(([student_id, v]) => ({ student_id, ...v }))
     .sort((a, b) => b.total - a.total)
@@ -149,7 +148,6 @@ export async function GET(req: NextRequest) {
   let rank = 1
   for (let i = 0; i < sorted.length; i++) {
     if (i > 0 && sorted[i].total < sorted[i - 1].total) rank = i + 1
-    if (rank > maxRank) break
     ranking.push({ ...sorted[i], rank })
   }
 

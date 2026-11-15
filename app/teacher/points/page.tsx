@@ -325,8 +325,8 @@ function AdvancedSettingsPanel({
 
         {/* 表示順位数 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">表示順位数</label>
-          <p className="text-xs text-gray-400 mb-3">何位まで表示するかを設定します（同率タイはその位内に全員表示）</p>
+          <label className="block text-sm font-medium text-gray-700 mb-2">生徒に表示する順位数</label>
+          <p className="text-xs text-gray-400 mb-3">生徒のランキング画面に何位まで表示するかを設定します（同率タイはその位内に全員表示）。先生の画面には全員が表示されます</p>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-600">上位</span>
             <input
@@ -610,7 +610,7 @@ function RankingTable({
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
         <h2 className="font-semibold text-gray-800">
-          個人ランキング（上位{settings?.max_rank ?? 30}名）
+          個人ランキング（全{ranking.length}名・生徒には上位{settings?.max_rank ?? 30}位まで表示）
         </h2>
         {enableMedals && medalsOn && isAdmin && (
           <div className="flex items-center gap-3">
