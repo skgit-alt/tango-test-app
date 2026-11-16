@@ -55,7 +55,7 @@ export default function ReviewClient({
       <div className="bg-blue-600 text-white sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <div className="flex items-center gap-3 mb-1">
-            <Link prefetch={false} href={backUrl} className="text-blue-200 hover:text-white transition">
+            <Link href={backUrl} className="text-blue-200 hover:text-white transition">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
@@ -302,7 +302,7 @@ export default function ReviewClient({
         })}
 
         <div className="py-4 text-center">
-          <Link prefetch={false} href={backUrl} className="text-blue-600 hover:underline text-sm">
+          <Link href={backUrl} className="text-blue-600 hover:underline text-sm">
             結果画面に戻る
           </Link>
         </div>

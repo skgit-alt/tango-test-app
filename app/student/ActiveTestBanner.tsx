@@ -44,7 +44,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   if (submitted && canSee) {
     // 結果が公開されている → 結果を見る
     button = (
-      <Link prefetch={false}
+      <Link
         href={`/student/result?sessionId=${session!.id}`}
         className="block w-full bg-white py-2 rounded-xl font-bold text-center text-xs hover:opacity-90 active:scale-95 transition-all text-blue-700"
       >
@@ -54,7 +54,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   } else if (submitted && !canSee) {
     // 提出済みだが未公開 → 採点待ち
     button = (
-      <Link prefetch={false}
+      <Link
         href="/student/waiting-result"
         className="block w-full bg-white/80 py-2 rounded-xl font-bold text-center text-xs text-gray-500 cursor-default"
       >
@@ -64,7 +64,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   } else if (session && !submitted) {
     // 開始したが未提出 → 再開
     button = (
-      <Link prefetch={false}
+      <Link
         href="/student/test"
         className="block w-full bg-white py-2 rounded-xl font-bold text-center text-xs hover:opacity-90 active:scale-95 transition-all text-orange-700"
       >
@@ -74,7 +74,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   } else {
     // 未開始 → 開始ページへ
     button = (
-      <Link prefetch={false}
+      <Link
         href={`/student/waiting?testId=${test.id}`}
         className="block w-full bg-white py-2 rounded-xl font-bold text-center text-xs hover:opacity-90 active:scale-95 transition-all text-gray-800"
       >
