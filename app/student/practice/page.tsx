@@ -39,7 +39,7 @@ export default async function PracticePage() {
     <div className="min-h-screen bg-blue-50">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
-          <Link href="/student" className="text-gray-400 hover:text-gray-600 transition">
+          <Link prefetch={false} href="/student" className="text-gray-400 hover:text-gray-600 transition">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
@@ -54,7 +54,7 @@ export default async function PracticePage() {
             <p className="text-4xl mb-3">🔄</p>
             <p className="text-gray-500 font-medium">まだ練習記録がありません</p>
             <p className="text-gray-400 text-sm mt-1">テストの結果画面から練習を始めましょう</p>
-            <Link
+            <Link prefetch={false}
               href="/student"
               className="mt-6 inline-block text-blue-600 text-sm hover:underline"
             >
@@ -71,7 +71,7 @@ export default async function PracticePage() {
                 if (!test) return null
                 const passed = test.pass_score !== null ? (s.score ?? 0) >= test.pass_score : null
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={s.id}
                     href={`/student/result?sessionId=${s.id}`}
                     className="block bg-white rounded-2xl border border-gray-200 px-5 py-4 hover:bg-gray-50 active:bg-gray-100 transition"
@@ -110,7 +110,7 @@ export default async function PracticePage() {
             </div>
 
             <div className="pt-2 text-center">
-              <Link href="/student" className="text-blue-600 text-sm hover:underline">
+              <Link prefetch={false} href="/student" className="text-blue-600 text-sm hover:underline">
                 ホームに戻る
               </Link>
             </div>

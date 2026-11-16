@@ -56,7 +56,7 @@ export default function RetakeClient({
     <div className="min-h-screen bg-blue-50">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
-          <Link href="/student" className="text-gray-400 hover:text-gray-600 transition">
+          <Link prefetch={false} href="/student" className="text-gray-400 hover:text-gray-600 transition">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
@@ -79,7 +79,7 @@ export default function RetakeClient({
             <p className="text-4xl mb-3">📭</p>
             <p className="text-gray-500 font-medium">受け直せるテストがありません</p>
             <p className="text-gray-400 text-sm mt-1">テストが公開されるとここに表示されます</p>
-            <Link href="/student" className="mt-6 inline-block text-blue-600 text-sm hover:underline">
+            <Link prefetch={false} href="/student" className="mt-6 inline-block text-blue-600 text-sm hover:underline">
               ホームに戻る
             </Link>
           </div>
@@ -141,7 +141,7 @@ export default function RetakeClient({
             })}
 
             <div className="pt-2 text-center">
-              <Link href="/student" className="text-blue-600 text-sm hover:underline">
+              <Link prefetch={false} href="/student" className="text-blue-600 text-sm hover:underline">
                 ホームに戻る
               </Link>
             </div>

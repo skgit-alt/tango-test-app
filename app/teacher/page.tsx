@@ -34,7 +34,7 @@ export default async function TeacherPage() {
         <h1 className="text-2xl font-bold text-gray-800">テスト一覧</h1>
         <div className="flex items-center gap-2 flex-wrap">
           <DownloadButtons />
-          <Link
+          <Link prefetch={false}
             href="/teacher/tests/new"
             className="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition text-sm"
           >

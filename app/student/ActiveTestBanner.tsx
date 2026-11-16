@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
 
 type MySession = {
   id: string
@@ -43,7 +44,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   if (submitted && canSee) {
     // 結果が公開されている → 結果を見る
     button = (
-      <Link
+      <Link prefetch={false}
         href={`/student/result?sessionId=${session!.id}`}
         className="block w-full bg-white py-2 rounded-xl font-bold text-center text-xs hover:opacity-90 active:scale-95 transition-all text-blue-700"
       >
@@ -53,7 +54,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   } else if (submitted && !canSee) {
     // 提出済みだが未公開 → 採点待ち
     button = (
-      <Link
+      <Link prefetch={false}
         href="/student/waiting-result"
         className="block w-full bg-white/80 py-2 rounded-xl font-bold text-center text-xs text-gray-500 cursor-default"
       >
@@ -63,7 +64,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   } else if (session && !submitted) {
     // 開始したが未提出 → 再開
     button = (
-      <Link
+      <Link prefetch={false}
         href="/student/test"
         className="block w-full bg-white py-2 rounded-xl font-bold text-center text-xs hover:opacity-90 active:scale-95 transition-all text-orange-700"
       >
@@ -73,7 +74,7 @@ function TestCard({ test, studentClass }: { test: ActiveTest; studentClass: stri
   } else {
     // 未開始 → 開始ページへ
     button = (
-      <Link
+      <Link prefetch={false}
         href={`/student/waiting?testId=${test.id}`}
         className="block w-full bg-white py-2 rounded-xl font-bold text-center text-xs hover:opacity-90 active:scale-95 transition-all text-gray-800"
       >
@@ -113,10 +114,20 @@ export default function ActiveTestBanner({
 }) {
   const [tests, setTests] = useState<ActiveTest[]>(initialTests)
 
+  // 2026-11-17 Vercel の計算の時間が上限近くになったため軽くした（前は2秒ごとに、隠れたタブでも問い合わせていた）。
+  // ・先生がテストを開始・変更したら、Supabase Realtime の知らせですぐ確認する（知らせは Vercel を通らない）
+  // ・念のための確認は15秒ごと。画面を見ていない間と、10分さわっていない間は止める（Realtime の知らせは届く）
+  // ・画面に戻ったとき・しばらくぶりにさわったときは、すぐ確認する
   useEffect(() => {
     let cancelled = false
+    let lastPoll = 0
+    let lastTouch = Date.now()
+    let soonTimer: ReturnType<typeof setTimeout> | null = null
+    const FALLBACK_MS = 15_000
+    const IDLE_MS = 10 * 60_000
     const poll = async () => {
       if (cancelled) return
+      lastPoll = Date.now()
       try {
         const res = await fetch('/api/student/active-test', { cache: 'no-store' })
         if (!res.ok) return
@@ -126,16 +137,50 @@ export default function ActiveTestBanner({
         console.error('[ActiveTestBanner] poll error:', e)
       }
     }
-    // 初回即座にポーリング
+    // Realtime の知らせが続けて来ても、1回の確認にまとめる
+    const pollSoon = () => {
+      if (soonTimer) return
+      soonTimer = setTimeout(() => { soonTimer = null; poll() }, 500)
+    }
+    const idle = () => Date.now() - lastTouch > IDLE_MS
+    const tick = () => {
+      if (document.visibilityState !== 'visible' || idle()) return
+      if (Date.now() - lastPoll >= FALLBACK_MS - 500) poll()
+    }
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      lastTouch = Date.now()
+      poll()
+    }
+    const onTouch = () => {
+      const wasIdle = idle()
+      lastTouch = Date.now()
+      if (wasIdle && Date.now() - lastPoll > FALLBACK_MS) poll()
+    }
+
+    // 初回はすぐ確認（予約開始の時刻を過ぎていれば、この確認で開始される）
     poll()
-    const interval = setInterval(poll, 2000)
-    // タブ再表示時も即座にポーリング
-    const onVisible = () => { if (document.visibilityState === 'visible') poll() }
+    const interval = setInterval(tick, FALLBACK_MS)
     document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pointerdown', onTouch)
+    window.addEventListener('keydown', onTouch)
+
+    const supabase = createClient()
+    const channel = supabase
+      .channel('active-test-banner')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tests' }, () => {
+        if (!cancelled) pollSoon()
+      })
+      .subscribe()
+
     return () => {
       cancelled = true
       clearInterval(interval)
+      if (soonTimer) clearTimeout(soonTimer)
       document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pointerdown', onTouch)
+      window.removeEventListener('keydown', onTouch)
+      supabase.removeChannel(channel)
     }
   }, [])
 

@@ -169,25 +169,25 @@ export default async function StudentHomePage() {
 
         {/* アクションボタン */}
         <div className="space-y-3">
-          <Link
+          <Link prefetch={false}
             href="/student/results"
             className="block w-full bg-green-600 text-white py-3 rounded-2xl font-semibold text-center hover:bg-green-700 active:bg-green-800 transition"
           >
             📊 テストの結果を見る
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/student/retake"
             className="block w-full bg-amber-500 text-white py-3 rounded-2xl font-semibold text-center hover:bg-amber-600 active:bg-amber-700 transition"
           >
             🔄 テストを受け直す
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/student/practice"
             className="block w-full bg-amber-50 border border-amber-200 text-amber-700 py-3 rounded-2xl font-semibold text-center hover:bg-amber-100 active:bg-amber-200 transition"
           >
             練習の結果を見る
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/student/ranking"
             className="block w-full bg-white border border-gray-200 text-gray-700 py-3 rounded-2xl font-semibold text-center hover:bg-gray-50 active:bg-gray-100 transition"
           >

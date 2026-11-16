@@ -47,7 +47,7 @@ export default async function ReviewPage({
       <div className="min-h-screen flex items-center justify-center bg-blue-50 p-4">
         <div className="bg-white rounded-2xl shadow p-8 text-center max-w-sm w-full space-y-3">
           <p className="text-gray-600">回答データがありません</p>
-          <Link href="/student" className="text-blue-600 text-sm hover:underline">ホームに戻る</Link>
+          <Link prefetch={false} href="/student" className="text-blue-600 text-sm hover:underline">ホームに戻る</Link>
         </div>
       </div>
     )
@@ -65,7 +65,7 @@ export default async function ReviewPage({
         <div className="bg-white rounded-2xl shadow p-8 text-center max-w-sm w-full space-y-3">
           <div className="text-4xl">🔒</div>
           <p className="text-gray-700 font-medium">結果が公開されるまで確認できません</p>
-          <Link href="/student/waiting-result" className="text-blue-600 text-sm hover:underline">
+          <Link prefetch={false} href="/student/waiting-result" className="text-blue-600 text-sm hover:underline">
             待ち画面に戻る
           </Link>
         </div>
@@ -138,7 +138,7 @@ export default async function ReviewPage({
             答え合わせのデータは提出から30日後に自動削除されます。<br />
             点数は引き続き結果ページで確認できます。
           </p>
-          <Link href={backUrl} className="text-blue-600 text-sm hover:underline">結果に戻る</Link>
+          <Link prefetch={false} href={backUrl} className="text-blue-600 text-sm hover:underline">結果に戻る</Link>
         </div>
       </div>
     )

@@ -17,11 +17,6 @@ export default function WaitingResultPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/auth/login'); return }
 
-      // admin API 経由でセッションを取得（RLSバイパス）
-      const sessionRes = await fetch(
-        `/api/student/test-status?_session_lookup=1`,
-        { cache: 'no-store' }
-      )
       // 最新の自分のセッションのtestIdを取得
       const { data: recentSession } = await supabase
         .from('sessions')
@@ -40,7 +35,7 @@ export default function WaitingResultPage() {
       setTestTitle(testData.title)
       testIdRef.current = recentSession.test_id
 
-      // ポーリング：2秒ごとに公開状態を確認（_canSeeResult を使用）
+      // 公開状態を確認（_canSeeResult を使用）
       const poll = async () => {
         if (cancelled || !testIdRef.current) return
         try {
@@ -59,7 +54,22 @@ export default function WaitingResultPage() {
       await poll()
       if (cancelled) return
 
-      const interval = setInterval(poll, 2000)
+      // 2026-11-17 Vercel の計算の時間が上限近くになったため軽くした（前は2秒ごと・隠れたタブでも）。
+      // 公開は下の Realtime の知らせですぐ分かる。念のための確認は、画面を見ている間だけ、
+      // はじめの10分は15秒ごと、そのあとは1分ごと。画面に戻ったときはすぐ確認する
+      const startedWaiting = Date.now()
+      let timer: ReturnType<typeof setTimeout> | null = null
+      const loop = () => {
+        if (cancelled) return
+        const wait = Date.now() - startedWaiting < 10 * 60_000 ? 15_000 : 60_000
+        timer = setTimeout(async () => {
+          if (document.visibilityState === 'visible') await poll()
+          loop()
+        }, wait)
+      }
+      loop()
+      const onVisible = () => { if (document.visibilityState === 'visible') poll() }
+      document.addEventListener('visibilitychange', onVisible)
 
       // Realtimeも併用（変更があればポーリングを即時実行）
       const channel = supabase
@@ -73,7 +83,8 @@ export default function WaitingResultPage() {
 
       return () => {
         cancelled = true
-        clearInterval(interval)
+        if (timer) clearTimeout(timer)
+        document.removeEventListener('visibilitychange', onVisible)
         supabase.removeChannel(channel)
       }
     }

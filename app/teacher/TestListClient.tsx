@@ -100,7 +100,7 @@ function TestCard({
         className="w-4 h-4 mt-0.5 rounded border-gray-300 text-red-500 cursor-pointer shrink-0"
         onClick={(e) => e.stopPropagation()}
       />
-      <Link href={`/teacher/tests/${test.id}`} className="flex-1 min-w-0 group">
+      <Link prefetch={false} href={`/teacher/tests/${test.id}`} className="flex-1 min-w-0 group">
         <div className="flex items-start justify-between gap-1">
           <p className="text-sm font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-blue-600 transition">
             {test.title}

@@ -20,7 +20,9 @@ export default function MonitorClient({ tests: initialTests, classes }: { tests:
 
   useEffect(() => {
     // 予約自動開始のフォールバックトリガー（30秒ごと）
+    // 2026-11-17：画面を見ていない間（別のタブ・閉じた iPad）は送らない（Vercel の計算の時間を減らすため）
     const triggerAutoStart = () => {
+      if (document.visibilityState !== 'visible') return
       fetch('/api/cron/auto-start', {
         headers: { 'x-internal-trigger': '1' },
       }).catch(() => {})

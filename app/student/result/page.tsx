@@ -236,14 +236,14 @@ export default async function ResultPage({
 
           {/* アクションボタン */}
           <div className="space-y-2 pt-2">
-            <Link
+            <Link prefetch={false}
               href={`/student/review?sessionId=${session.id}`}
               className="block w-full bg-blue-600 text-white py-3 rounded-xl font-semibold text-center hover:bg-blue-700 transition"
             >
               回答を確認する
             </Link>
             {!isPractice && (
-              <Link
+              <Link prefetch={false}
                 href="/student/ranking"
                 className="block w-full bg-white border border-gray-200 text-gray-700 py-3 rounded-xl font-semibold text-center hover:bg-gray-50 transition"
               >
@@ -251,21 +251,21 @@ export default async function ResultPage({
               </Link>
             )}
             {isPractice ? (
-              <Link
+              <Link prefetch={false}
                 href="/student/practice"
                 className="block w-full text-center text-amber-600 py-2 text-sm hover:text-amber-800 transition"
               >
                 練習の結果一覧に戻る
               </Link>
             ) : (
-              <Link
+              <Link prefetch={false}
                 href="/student/results"
                 className="block w-full text-center text-gray-400 py-2 text-sm hover:text-gray-600 transition"
               >
                 テスト結果一覧に戻る
               </Link>
             )}
-            <Link
+            <Link prefetch={false}
               href="/student"
               className="block w-full text-center text-gray-400 py-2 text-sm hover:text-gray-600 transition"
             >

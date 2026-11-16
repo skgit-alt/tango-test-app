@@ -195,12 +195,38 @@ export default function TestManagerClient({
       if (data?.classes) setClasses(data.classes)
     }).catch(() => {})
 
+    // 2026-11-17 Vercel の計算の時間が上限近くになったため軽くした。
+    // 受験中は生徒ひとりずつの「ハートビート（1分ごと）」「ページめくり」でも sessions が変わるので、
+    // 前はそのたびに一覧を読み直していた（40人なら1分に40回以上）。
+    // 知らせが来ても、読み直しは5秒に1回までにまとめる。画面を見ていない間は読まず、戻ったときに読む
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
+    let lastRefresh = 0
+    let missedWhileHidden = false
+    const REFRESH_GAP_MS = 5000
+    const refreshSoon = () => {
+      if (document.visibilityState !== 'visible') { missedWhileHidden = true; return }
+      if (refreshTimer) return
+      const wait = Math.max(0, lastRefresh + REFRESH_GAP_MS - Date.now())
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null
+        lastRefresh = Date.now()
+        fetchData()
+      }, wait)
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && missedWhileHidden) {
+        missedWhileHidden = false
+        refreshSoon()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+
     const channel = supabase
       .channel(`test-${test.id}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'sessions', filter: `test_id=eq.${test.id}` },
-        () => fetchData()
+        () => refreshSoon()
       )
       .on(
         'postgres_changes',
@@ -213,11 +239,15 @@ export default function TestManagerClient({
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'cheat_logs' },
-        () => fetchData()
+        () => refreshSoon()
       )
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer)
+      document.removeEventListener('visibilitychange', onVisible)
+      supabase.removeChannel(channel)
+    }
   }, [fetchData, supabase, test.id])
 
   const updateTest = async (patch: Record<string, unknown>): Promise<boolean> => {
