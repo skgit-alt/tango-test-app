@@ -674,7 +674,7 @@ export default function TestClient({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className={`min-h-screen flex flex-col ${test.book_type === '1200' ? 'bg-yellow-300' : test.book_type === '1900' ? 'bg-blue-400' : 'bg-gray-50'}`}>
       {/* 画面分割ブロックオーバーレイ（閉じられない） */}
       {splitViewBlocked && (
         <div className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
@@ -797,6 +797,7 @@ export default function TestClient({
       )}
 
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <p className="max-w-3xl mx-auto px-4 pt-2 text-center text-sm font-bold text-gray-700 break-words">{test.title}</p>
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="text-sm text-gray-500">
             {(test.mode === 300 || test.mode === 600) && <span className="font-medium">{currentPage} / {totalPages} ページ</span>}
@@ -816,7 +817,7 @@ export default function TestClient({
       {/* 画面分割で止めている間も問題を隠す（2026-10-23：後ろに問題が見えていた） */}
       {contentHidden || splitViewBlocked ? (
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-gray-400">
+          <div className="text-center text-gray-700">
             <p className="text-xl font-medium">問題を表示できません</p>
             <p className="text-sm mt-2">警告を閉じてテストに戻ってください</p>
           </div>
@@ -1041,7 +1042,7 @@ export default function TestClient({
               </div>
             )
           })}
-          <div className="sticky bottom-4">
+          <div className={`sticky bottom-4 ${test.book_type ? 'bg-white rounded-2xl p-2 shadow-md' : ''}`}>
             {/* ★絞り込みモード中のボタン */}
             {showFlaggedOnly ? (
               <div className="flex gap-3">
