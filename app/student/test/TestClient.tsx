@@ -674,7 +674,7 @@ export default function TestClient({
   }
 
   return (
-    <div className={`min-h-screen flex flex-col ${test.book_type === '1200' ? 'bg-yellow-300' : test.book_type === '1900' ? 'bg-blue-400' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen flex flex-col ${test.book_type === '1200' ? 'bg-yellow-200' : test.book_type === '1900' ? 'bg-blue-300' : 'bg-gray-50'}`}>
       {/* 画面分割ブロックオーバーレイ（閉じられない） */}
       {splitViewBlocked && (
         <div className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
